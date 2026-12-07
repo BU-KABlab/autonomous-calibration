@@ -1,0 +1,16 @@
+# Versions the code was tested with (Python 3.12, CPU). `pip install -e .[keras]`
+# or `pip install -e .[torch]` installs the same packages without pins.
+numpy==2.5.5
+scipy==1.18.1
+pyyaml==6.0.4
+opencv-python-headless
+torch==2.15.0
+botorch==0.18.1
+gpytorch==1.15.2
+pytest==9.2.0
+# image scoring backend, one of:
+tensorflow          # scoring.backend: keras
+# torchvision==0.29.2   # scoring.backend: torch
+#
+# Slicing (slicing.mode: local) also needs the PrusaSlicer console app,
+# prusa-slicer-console.exe, which is not a Python package.

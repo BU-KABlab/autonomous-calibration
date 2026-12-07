@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Campaign outputs and lab data never go into the repo
+campaigns/
+bear_data/
+*.gcode
+*.png
+*.jpg
+trials.csv
+*.log

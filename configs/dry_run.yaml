@@ -1,0 +1,51 @@
+# Self-contained configuration for trying the loop without a printer:
+#   python -m autocal run configs/dry_run.yaml --dry-run
+# The dry run replaces BEAR with a simulator that follows the same file protocol
+# and replaces the image score with a synthetic function of the parameters.
+# Relative paths are resolved against this file's folder.
+
+campaign:
+  name: dry_run_square50
+  output_dir: ../campaigns          # overridden by --dry-run (a temporary folder is used)
+  seed: 0
+  n_initial: 10
+  patience: 5
+
+parameters:
+  print_speed:
+    low: 40
+    high: 120
+    decimals: 0
+    ini_keys: [perimeter_speed, external_perimeter_speed, small_perimeter_speed, infill_speed,
+               solid_infill_speed, top_solid_infill_speed, gap_fill_speed, bridge_speed, first_layer_speed]
+  nozzle_temperature:
+    low: 200
+    high: 260
+    decimals: 0
+    ini_keys: [temperature, first_layer_temperature]
+    patch_start_gcode_temp: true    # this INI hard-codes M109 S<temp> in start_gcode
+  extrusion_multiplier:
+    low: 0.6
+    high: 1.4
+    decimals: 2
+    ini_keys: [extrusion_multiplier]
+
+slicing:
+  mode: bear                        # no slicer needed: only the per-trial INI is written
+  slicer: slic3r
+  base_ini: ../examples/base_slic3r_minimal.ini
+  stl: ../examples/square50.stl
+
+bear:
+  data_path: ../bear_data/          # overridden by --dry-run
+  printer: 1
+  request:
+    NozzleSize: 0.5
+    Nozzle: 1
+    FilamentType: PLA
+    Photo: "11000"
+    RemovalTemp: null               # read from end_gcode (M140 S30)
+
+scoring:
+  reference_image: reference.png    # not read in a dry run (synthetic score)
+  crop: [0, 0, 100, 100]

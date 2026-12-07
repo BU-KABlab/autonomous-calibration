@@ -1,0 +1,81 @@
+# Template for a real campaign. Copy it, replace every /path/to/... and check the
+# values marked CHECK. Relative paths are resolved against this file's folder.
+#
+# Nothing a run produces goes into the repo: the per-trial INI/gcode, trials.csv,
+# the log and config snapshots are written to <campaign.output_dir>/<campaign.name>/.
+# Rerunning the same config resumes the campaign.
+
+campaign:
+  name: square50_pla_example
+  output_dir: /path/to/campaign_outputs
+  seed: 0
+  n_initial: 10            # Latin hypercube points, all queued at once
+  patience: 5              # converged when the best score has not improved in the last 5 BO trials
+  min_improvement: 0.0     # a BO trial must beat the best by more than this to count as an improvement
+  max_iterations: null     # optional hard cap on BO trials (null = stop on convergence only)
+  target_score: null       # optional: stop as soon as a score >= this is observed
+  max_consecutive_failures: 3
+
+# Each parameter: bounds, rounding, and the slicer INI keys it sets.
+# log: true samples and optimizes on a log scale (same mapping in both directions).
+parameters:
+  print_speed:
+    low: 40
+    high: 120
+    decimals: 0
+    ini_keys: [perimeter_speed, external_perimeter_speed, small_perimeter_speed, infill_speed,
+               solid_infill_speed, top_solid_infill_speed, gap_fill_speed, bridge_speed, first_layer_speed]
+  nozzle_temperature:
+    low: 200
+    high: 260
+    decimals: 0
+    ini_keys: [temperature, first_layer_temperature]
+    patch_start_gcode_temp: false  # true only if start_gcode hard-codes M104/M109 S<temp>;
+                                   # PrusaSlicer profiles use placeholders and need no patch
+  extrusion_multiplier:
+    low: 0.6
+    high: 1.4
+    decimals: 2
+    ini_keys: [extrusion_multiplier]
+
+slicing:
+  mode: local              # local: slice here and send GcodePath | bear: send STL+INI, BEAR slices (Slic3r 1.3)
+  slicer: prusaslicer      # prusaslicer | slic3r
+  slicer_exe: C:/Program Files/Prusa3D/PrusaSlicer/prusa-slicer-console.exe
+  base_ini: /path/to/printer_profile.ini   # full slicer profile exported from PrusaSlicer
+  stl: ../examples/square50.stl
+
+bear:
+  data_path: /path/to/bear_data_root/      # folder with schedule/, pictures/, MetaData/
+  printer: 1               # CHECK: this printer must be in STL_Mode 15 on BEAR
+  request_id_start: null   # null: next free ID after the printer's request log and pending requests
+  photo_position: 2        # which Post photo is scored (BearID<id>_Post_Pos<k>.png)
+  poll_seconds: 60
+  timeout_hours: 8         # counted from when BEAR picks the request up, not while it is queued
+  request:
+    NozzleSize: 0.5        # CHECK: must match the nozzle loaded on that printer
+    Nozzle: 1              # CHECK: tool index (0 or 1)
+    FilamentType: PLA      # CHECK: must match the filament loaded on that printer
+    Photo: "11000"         # position mask; must start with 1 and include photo_position
+    RemovalTemp: null      # null: taken from the last M140 S<temp> in the base INI end_gcode
+    Weigh: 0
+    Instron: 0
+    InstronFolder: NaN
+    InstronFile: NaN
+    InstronSubFolder: NaN
+    Storage: 0
+
+scoring:
+  reference_image: /path/to/reference_print_photo.png   # photo of the "standard" print
+  crop: [920, 80, 1670, 1670]   # x, y, w, h; check with: python -m autocal score <cfg> <photo> --preview crop.png
+  backend: keras           # keras | torch (do not mix within a campaign)
+  method: resize           # resize | patch | center
+  enhance: false
+  failure_score: null      # number: score used when BEAR marks the print Failed=1
+
+optimizer:
+  acquisition: logei       # logei | ei | ucb
+  y_transform: none        # none | atanh (y = atanh(atanh_scale * score))
+  atanh_scale: 1.0
+  num_restarts: 10
+  raw_samples: 256

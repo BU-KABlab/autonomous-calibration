@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autocal"
+version = "0.1.0"
+description = "Autonomous closed-loop calibration of FDM print parameters on the BEAR self-driving lab"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "opencv-python-headless",
+    "torch",
+    "botorch>=0.10",
+    "gpytorch",
+]
+
+[project.optional-dependencies]
+keras = ["tensorflow"]            # scoring.backend: keras
+torch = ["torchvision"]           # scoring.backend: torch
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+autocal = "autocal.cli:main"
+
+[tool.setuptools]
+packages = ["autocal"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
